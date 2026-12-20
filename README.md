@@ -1,6 +1,6 @@
 # ComfyUI-Comfyroid
 
-[Comfyroid](https://github.com/hanana-kick/Comfyroid) 안드로이드 앱에서 ComfyUI 서버의 입력·출력 파일을 조회하고 관리하는 서버 확장입니다. Comfyroid **v1.1.0**과 호환됩니다. 워크플로우에 추가하는 노드는 없습니다. 앱 플로우 설정 저장에는 이 확장이 필요하지 않습니다.
+[Comfyroid](https://github.com/hanana-kick/Comfyroid) 안드로이드 앱에서 ComfyUI 서버의 입력·출력 파일을 조회하고 관리하는 서버 확장입니다. Comfyroid **v1.2.0**에서 보관과 전체 삭제를 사용할 수 있습니다. 워크플로우에 추가하는 노드는 없습니다. 앱 플로우 설정 저장에는 이 확장이 필요하지 않습니다.
 
 > **설치 전 확인**
 > 이 확장은 자체 인증을 제공하지 않습니다. 접속 가능한 사용자는 다른 사용자의 출력 파일도 삭제하거나 이름을 바꿀 수 있습니다. 신뢰할 수 있는 사용자만 접속하는 서버에서 사용하세요. 인터넷에 공개된 서버나 모든 출처에 CORS를 허용한 서버에는 설치하지 마세요. 삭제한 파일은 복구할 수 없으므로 필요한 파일은 미리 백업하세요.
@@ -43,6 +43,8 @@ git pull --ff-only
 
 - 앱 미리보기의 보관 버튼으로 파일을 서버의 `comfyroid_archive/input` 또는 `comfyroid_archive/output` 아래로 옮깁니다. ComfyUI 기본 디렉터리 기준이며 원래 하위 경로를 유지합니다. 보관 탭에서 복원할 수 있습니다. 같은 이름이 있으면 덮어쓰지 않습니다. 원본과 보관 폴더는 같은 파일시스템에 두세요.
 - 보관 목록은 `GET /comfyroid/assets?type=archive`로 조회합니다. 파일은 `GET /comfyroid/archive`에 `type=archive`, `subfolder`, `filename`을 전달해 읽습니다. 이동은 `POST /comfyroid/transfer`에 `type`, `subfolder`, `filename`, `version`과 `"action":"archive"` 또는 `"action":"restore"`를 JSON으로 보냅니다.
-- 생성됨과 가져옴 탭의 더보기 메뉴에서 각각 전체 삭제할 수 있습니다. 필터와 무관하게 해당 목록의 모든 파일을 영구 삭제합니다. 보관 파일, 숨김 파일, 미지원 형식, 생성 이력은 유지됩니다. 가져온 파일의 보관과 삭제는 `COMFYROID_DELETE_INPUTS=1`이 필요합니다. 이 파일을 참조하는 워크플로우가 중단될 수 있습니다.
+- 생성됨과 가져옴 탭의 더보기 메뉴에서 각각 전체 삭제할 수 있습니다. 필터와 무관하게 해당 목록의 모든 파일을 영구 삭제합니다. 보관 파일, 숨김 파일, 미지원 형식, 생성 이력은 유지됩니다. 가져온 파일의 보관과 삭제는 서버에서 허용해야 합니다. 이 파일을 참조하는 워크플로우가 중단될 수 있습니다.
 - `POST /comfyroid/delete-all`에는 `{"type":"output","confirm":"delete-all","count":3,"snapshot":"..."}`처럼 입력 또는 출력 목록의 전체 개수와 최신 `snapshot`을 보냅니다. 목록이 달라지면 HTTP 409를 반환합니다. 처리 도중 파일 변경이나 디스크 오류가 발생하면 이미 삭제한 파일은 복구되지 않습니다.
 - 이 확장에는 자체 인증이 없습니다. 접속 가능한 사용자가 출력 전체를 삭제할 수 있으므로 신뢰하는 환경에서만 사용하세요.
+
+환경 변수 대신 플러그인의 `__init__.py` 옆에 `comfyroid.local.json` 파일을 만들고 `{"allow_input_removal":true}`를 저장한 뒤 ComfyUI를 재시작해도 됩니다. 환경 변수가 지정돼 있으면 파일보다 우선하며, 기본값은 비활성입니다. 이 설정은 서버에 접속하는 모든 사용자에게 적용됩니다.
