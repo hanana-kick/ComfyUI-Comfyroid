@@ -1,6 +1,6 @@
 # ComfyUI-Comfyroid
 
-[Comfyroid](https://github.com/hanana-kick/Comfyroid) 안드로이드 앱에서 ComfyUI 서버의 입력·출력 파일을 조회하고 관리하는 서버 확장입니다. Comfyroid **v1.2.0**에서 보관과 전체 삭제를 사용할 수 있습니다. 워크플로우에 추가하는 노드는 없습니다. 앱 플로우 설정 저장에는 이 확장이 필요하지 않습니다.
+[Comfyroid](https://github.com/hanana-kick/Comfyroid) Android 및 macOS 앱에서 ComfyUI 파일을 관리하고 앨범을 구성하는 서버 확장입니다. Comfyroid v1.4.0의 .song 가사 표시에는 확장 v1.3.0 이상이 필요합니다.
 
 > **설치 전 확인**
 > 이 확장은 자체 인증을 제공하지 않습니다. 접속 가능한 사용자는 다른 사용자의 출력 파일도 삭제하거나 이름을 바꿀 수 있습니다. 신뢰할 수 있는 사용자만 접속하는 서버에서 사용하세요. 인터넷에 공개된 서버나 모든 출처에 CORS를 허용한 서버에는 설치하지 마세요. 삭제한 파일은 복구할 수 없으므로 필요한 파일은 미리 백업하세요.
@@ -56,6 +56,11 @@ ZIP 형식의 `.song` 파일은 애셋 한 개로 관리합니다. 미리보기�
 최상위에 패키지와 같은 이름의 FLAC이 있으면 우선 선택합니다. 이름이 다르면 최상위 FLAC이 하나일 때만 재생합니다. `raw/`와 `stems/` 등 하위 폴더는 제외합니다. 무압축 또는 Deflate 방식의 암호화되지 않은 FLAC을 최대 1 GiB까지 지원합니다.
 
 다운로드, 보관, 복원, 삭제는 가사와 메타데이터를 포함한 패키지 전체에 적용됩니다. 전체 삭제 대상에도 `.song`이 포함됩니다.
+
+### 노래 가사
+
+`GET /comfyroid/song/lyrics`는 재생과 동일한 쿼리로 최상위 UTF-8 가사(최대 256 KiB)를 반환합니다. 곡명.lyrics.txt, lyrics.txt, 곡명.txt, LRC, metadata.json 등의 lyrics 또는 metadata.lyrics 순으로 확인합니다. 가사가 없으면 빈 텍스트를 반환합니다.
+
 ## 앨범용 파일 복사
 
 `POST /comfyroid/album-asset`에 애셋 목록의 `type`, `filename`, `subfolder`, `version`을 보냅니다. HanaMusicAlbum이 읽을 수 있도록 .song은 output, PNG·JPG·JPEG·WebP는 input 아래의 ComfyroidAlbums 폴더에 복사합니다. 원본을 유지하며 해당 파일의 버전과 내용이 그대로면 이전 복사본을 재사용합니다. 반환값은 복사본의 type, subfolder, filename입니다. 복사본도 일반 애셋이므로 해당 위치를 전체 삭제하면 함께 삭제됩니다.
